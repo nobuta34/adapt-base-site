@@ -19,15 +19,11 @@ class BlogTest(unittest.TestCase):
         cls.site = Path(cls.tmp.name) / 'site'
         shutil.copytree(ROOT, cls.site, ignore=shutil.ignore_patterns(
             '.git', 'public', 'resources', '.hugo_build.lock', '__pycache__'))
-        # Start from an empty blog: published articles in the checkout would
-        # break the empty-state check and mix with the synthetic ones.
-        for entry in (cls.site / 'content/insights/blog').iterdir():
-            if entry.name == '_index.md':
-                continue
-            if entry.is_dir():
-                shutil.rmtree(entry)
-            else:
-                entry.unlink()
+        # Keep published articles: other pages link to them, and the link
+        # check below must see them. The empty-state message only appears
+        # when the checkout has no articles yet.
+        cls.has_articles = any(entry.name != '_index.md'
+                               for entry in (cls.site / 'content/insights/blog').iterdir())
 
     @classmethod
     def tearDownClass(cls):
@@ -50,7 +46,11 @@ class BlogTest(unittest.TestCase):
     def test_blog_lifecycle(self):
         run, empty = self.build()
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn('記事はまだ公開されていません', (empty/'insights/blog/index.html').read_text(encoding='utf-8'))
+        listing = (empty/'insights/blog/index.html').read_text(encoding='utf-8')
+        if self.has_articles:
+            self.assertNotIn('記事はまだ公開されていません', listing)
+        else:
+            self.assertIn('記事はまだ公開されていません', listing)
         self.article('older', '2025-01-01', 'lastmod: 2025-01-03')
         self.article('newer', '2025-02-01')
         self.article('draft-secret', '2025-03-01', 'draft: true')
