@@ -19,6 +19,15 @@ class BlogTest(unittest.TestCase):
         cls.site = Path(cls.tmp.name) / 'site'
         shutil.copytree(ROOT, cls.site, ignore=shutil.ignore_patterns(
             '.git', 'public', 'resources', '.hugo_build.lock', '__pycache__'))
+        # Start from an empty blog: published articles in the checkout would
+        # break the empty-state check and mix with the synthetic ones.
+        for entry in (cls.site / 'content/insights/blog').iterdir():
+            if entry.name == '_index.md':
+                continue
+            if entry.is_dir():
+                shutil.rmtree(entry)
+            else:
+                entry.unlink()
 
     @classmethod
     def tearDownClass(cls):
