@@ -34,7 +34,7 @@ hugo server --buildDrafts --bind 127.0.0.1 --port 1313
 
 ## 確認コマンド
 
-Hugo 0.154.5をPATHに入れた環境で実行する。別の場所の実行ファイルを使う場合は、`HUGO_BIN` に絶対パスを指定する。
+Hugo 0.173.1をPATHに入れた環境で実行する（0.154.5でも同じ結果になる）。別の場所の実行ファイルを使う場合は、`HUGO_BIN` に絶対パスを指定する。
 
 ```powershell
 $env:PYTHONUTF8 = '1'

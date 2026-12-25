@@ -1,6 +1,5 @@
 enableRobotsTXT = true
 baseURL = "https://adapt-base.com/"
-languageCode = "ja"
 defaultContentLanguage = "ja"
 title = "adapt-base"
 theme = "PaperMod"
